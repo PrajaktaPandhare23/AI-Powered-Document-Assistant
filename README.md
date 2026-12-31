@@ -1,151 +1,149 @@
 # AI-Powered Document Assistant
 
-An AI-powered document assistant that allows users to upload PDF documents and ask questions about their content. The application uses **Retrieval-Augmented Generation (RAG)** to retrieve relevant information from uploaded documents and generate context-aware answers.
+An AI-powered document question-answering system that allows users to upload documents, extract their content, and ask questions using Retrieval-Augmented Generation (RAG).
 
-## Project Overview
+The application processes PDF, PowerPoint, Excel, and Word documents, extracts text, tables, and images, and uses semantic search to retrieve relevant information before generating answers with Google Gemini.
 
-The AI-Powered Document Assistant aims to make document understanding easier by allowing users to interact with PDF documents through natural language questions.
+## Features
 
-Instead of manually searching through lengthy documents, users will be able to upload a PDF and ask questions to obtain relevant answers with source references.
-
-## Objectives
-
-- Simplify information retrieval from PDF documents.
-- Extract and process text from uploaded PDF files.
-- Divide extracted content into smaller chunks.
-- Generate embeddings for semantic understanding.
-- Store and retrieve document embeddings using a vector database.
-- Generate contextual answers using a Large Language Model (LLM).
-- Provide relevant document page references with answers.
+- **Multi-format document support:** PDF, PPTX, XLSX, and DOCX.
+- **Text extraction:** Extracts content from supported document formats.
+- **OCR integration:** Extracts text from images using Tesseract OCR.
+- **Table extraction:** Supports native tables and image-based PDF tables.
+- **Document chunking:** Paragraph-aware chunking with configurable overlap.
+- **AI embeddings:** Generates document and query embeddings using Google Gemini.
+- **Vector database:** Stores document embeddings in persistent ChromaDB.
+- **Semantic search:** Retrieves relevant document sections based on user questions.
+- **AI-powered answers:** Uses Gemini to generate answers grounded in retrieved document content.
+- **Source references:** Returns the source document and page number.
+- **Input validation:** Handles unsupported, empty, oversized, and corrupted documents.
 
 ## Technology Stack
 
-### Backend
-- Python 3.12
-- FastAPI
-- Uvicorn
-- PyMuPDF
+| Component | Technology |
+|---|---|
+| Backend | Python 3.12, FastAPI |
+| API Server | Uvicorn |
+| PDF Processing | PyMuPDF |
+| PowerPoint | python-pptx |
+| Excel | openpyxl |
+| Word | python-docx |
+| Image Processing | Pillow |
+| OCR | Tesseract, pytesseract |
+| Embeddings | Google Gemini |
+| Generative AI | Google Gemini |
+| Vector Database | ChromaDB |
+| Configuration | python-dotenv |
 
-### AI and RAG
-- Google Gemini API
-- Embeddings
-- Retrieval-Augmented Generation (RAG)
-
-### Vector Database
-- ChromaDB
-
-### Frontend
-- React.js
-- JavaScript
-- HTML5
-- CSS3
-
-### Development Tools
-- Visual Studio Code
-- Git
-- GitHub
-- Swagger UI
-
-## Current Features
-
-- PDF document upload through REST API.
-- PDF file validation.
-- File size validation (maximum 10 MB).
-- Text extraction using PyMuPDF.
-- Page-wise text extraction with page numbers.
-- Text chunking with configurable chunk size and overlap.
-- REST API documentation using Swagger UI.
-
-## Planned Features
-
-- Generate text embeddings using Gemini.
-- Store document chunks and embeddings in ChromaDB.
-- Perform semantic similarity search.
-- Retrieve relevant document chunks.
-- Generate answers using Gemini.
-- Display source page references.
-- Develop an interactive React frontend.
-- Provide a user-friendly document question-answering interface.
-
-## Project Architecture
+## Project Structure
 
 ```text
 AI-Document-Assistant/
 │
+├── .gitignore
+├── README.md
+│
 ├── backend/
 │   ├── app/
+│   │   ├── main.py
 │   │   ├── config/
 │   │   ├── routes/
-│   │   │   ├── __init__.py
 │   │   │   └── document_routes.py
-│   │   │
-│   │   ├── services/
-│   │   │   ├── __init__.py
-│   │   │   ├── pdf_service.py
-│   │   │   └── chunking_service.py
-│   │   │
-│   │   ├── __init__.py
-│   │   └── main.py
+│   │   └── services/
+│   │       ├── answer_service.py
+│   │       ├── chunking_service.py
+│   │       ├── document_extraction_service.py
+│   │       ├── document_image_service.py
+│   │       ├── document_table_service.py
+│   │       ├── embedding_service.py
+│   │       ├── image_service.py
+│   │       ├── pdf_service.py
+│   │       └── vector_db_service.py
 │   │
-│   ├── chroma_db/
 │   ├── requirements.txt
-│   └── .env
+│   └── test_*.py
 │
-├── frontend/
-│
-├── .gitignore
-└── README.md
+└── frontend/
 ```
+
+## How It Works
+
+1. The user uploads a supported document.
+2. The backend validates the uploaded file.
+3. Text, tables, and embedded images are extracted.
+4. OCR extracts text from supported images.
+5. Extracted content is divided into smaller overlapping chunks.
+6. Gemini generates vector embeddings for the chunks.
+7. ChromaDB stores the embeddings and document metadata.
+8. The user submits a question.
+9. Gemini generates an embedding for the question.
+10. ChromaDB retrieves semantically relevant chunks.
+11. Gemini generates an answer using the retrieved document context.
+12. The API returns the answer and its source references.
 
 ## Installation and Setup
 
-### 1. Clone the Repository
+### 1. Clone the repository
 
 ```bash
-git clone https://github.com/PrajaktaPandhare23/AI-Powered-Document-Assistant.git
+git clone <YOUR_GITHUB_REPOSITORY_URL>
+cd AI-Document-Assistant
 ```
 
-### 2. Navigate to the Backend
-
-```bash
-cd AI-Powered-Document-Assistant/backend
-```
-
-### 3. Create a Virtual Environment
-
-```bash
-py -3.12 -m venv .venv
-```
-
-### 4. Activate the Virtual Environment
-
-For Windows PowerShell:
+### 2. Create a Python virtual environment
 
 ```powershell
+cd backend
+
+py -3.12 -m venv .venv
+
 .\.venv\Scripts\Activate.ps1
 ```
 
-### 5. Install Dependencies
+### 3. Install dependencies
 
-```bash
+```powershell
 pip install -r requirements.txt
 ```
 
-### 6. Run the Backend Server
+### 4. Install Tesseract OCR
 
-```bash
+Install Tesseract OCR for Windows and ensure the executable is accessible.
+
+The current implementation uses:
+
+```text
+D:\Tesseract-OCR\tesseract.exe
+```
+
+If installed elsewhere, update the Tesseract paths in the OCR-related service files.
+
+### 5. Configure Gemini API key
+
+Create a `.env` file inside the backend directory.
+
+```env
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_GENERATION_MODEL=gemini-3.5-flash-lite
+```
+
+Never commit your `.env` file or expose your API key publicly.
+
+### 6. Run the backend
+
+From the backend directory:
+
+```powershell
 uvicorn app.main:app --reload
 ```
 
-The backend server will run at:
+The backend will be available at:
 
 ```text
 http://127.0.0.1:8000
 ```
 
-### 7. Access API Documentation
-
-Open the following URL in your browser:
+Swagger API documentation:
 
 ```text
 http://127.0.0.1:8000/docs
@@ -153,40 +151,87 @@ http://127.0.0.1:8000/docs
 
 ## API Endpoints
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/` | Check backend welcome message |
-| GET | `/health` | Check backend health |
-| POST | `/api/documents/upload` | Upload and process a PDF |
+### Upload Document
 
-## How RAG Will Work
+**Endpoint:** `POST /api/documents/upload`
 
-The planned document question-answering workflow:
+Uploads and processes a document.
 
-1. **Document Upload:** User uploads a PDF document.
-2. **Text Extraction:** Extract text from each PDF page.
-3. **Text Chunking:** Divide extracted text into smaller chunks.
-4. **Embedding Generation:** Convert text chunks into numerical vector representations.
-5. **Vector Storage:** Store embeddings and metadata in ChromaDB.
-6. **Semantic Search:** Retrieve relevant chunks based on the user's question.
-7. **Answer Generation:** Send retrieved context to Gemini to generate an answer.
-8. **Source References:** Display relevant document page numbers with the answer.
+Supported formats:
 
-## Security Considerations
+- PDF
+- PPTX
+- XLSX
+- DOCX
 
-- API keys and sensitive configuration are stored in environment variables.
-- The `.env` file is excluded from Git tracking.
-- Virtual environments and local database files are excluded from version control.
-- PDF file type and file size are validated before processing.
+Maximum upload size: 10 MB.
 
-## Project Status
+### Search Documents
 
-**Currently in development.**
+**Endpoint:** `GET /api/documents/search`
 
-The backend PDF upload, text extraction, and chunking functionality have been implemented and tested. Gemini integration, vector storage, semantic retrieval, and the React frontend are planned next.
+Performs semantic search across stored document chunks.
 
-## Author
+Parameters:
 
-**Prajakta Pandhare**
+- `query`: Search query.
+- `top_k`: Number of results (1–10).
+- `filename`: Optional document filter.
 
-GitHub: [PrajaktaPandhare23](https://github.com/PrajaktaPandhare23)
+### Ask a Question
+
+**Endpoint:** `POST /api/documents/ask`
+
+Generates an answer using retrieved document content.
+
+Example request:
+
+```json
+{
+  "question": "What is the difference between an algorithm and a program?",
+  "top_k": 5,
+  "filename": "Chapter 1 Point 1.pdf"
+}
+```
+
+The response includes:
+
+- Question
+- Generated answer
+- Source document and page references
+- Number of retrieved chunks
+- Retrieval and generation processing times
+
+## Testing
+
+The backend has been tested with:
+
+- PDF, PPTX, XLSX, and DOCX extraction.
+- OCR-based text extraction.
+- Native and image-based table extraction.
+- Chunking and overlap validation.
+- Embedding generation.
+- Persistent vector storage.
+- Semantic retrieval.
+- RAG answer generation.
+- Invalid and corrupted file handling.
+- Empty and oversized uploads.
+- Repeated document uploads.
+
+## Current Implementation Status
+
+The FastAPI backend supports the core document-processing and RAG workflow.
+
+The frontend directory is reserved for the planned React application.
+
+## Future Enhancements
+
+- React-based document upload and chat interface.
+- Advanced chart and graph understanding.
+- Improved diagram understanding using vision models.
+- More detailed document metadata and source highlighting.
+- Enhanced retrieval and answer evaluation.
+
+## License
+
+This project is available for educational and portfolio purposes.

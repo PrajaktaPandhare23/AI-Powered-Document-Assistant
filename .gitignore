@@ -3,24 +3,36 @@
 .env.*
 !.env.example
 
-# Python virtual environment
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Virtual environments
 .venv/
 venv/
 
-# Python cache
-__pycache__/
-*.py[cod]
-
 # ChromaDB
 backend/chroma_db/
-backend/chrome_db/
 
-# Node dependencies
-node_modules/
+# Generated extracted images
+backend/extracted_images/
 
-# Build files
-dist/
-build/
-
-# VS Code settings
+# IDE files
 .vscode/
+.idea/
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Generated project structure
+project_structure.txt
+
+# Local test documents
+backend/test_files/
